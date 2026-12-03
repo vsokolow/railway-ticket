@@ -41,22 +41,25 @@ npm run build      # проверка типов + прод-сборка (про
 src/
 ├── types/
 │   ├── trainsTypes.ts      Train, TrainClass — один в один как в классе
+│   ├── station.ts          Station (code, name) — из API
 │   └── booking.ts          Passenger, Meal, Promo, BookingState + константы
+├── api/
+│   └── getStations.ts      fetch списка станций, все запросы отдельным файлом
 ├── store/
 │   ├── store.ts            configureStore, ключи TrainsSearchResults и Booking
 │   ├── hooks.ts            useAppDispatch / useAppSelector
 │   ├── selectors.ts        selectBill — весь подсчёт суммы в одном месте
 │   ├── data/
-│   │   ├── stations.ts     199 станций из ТЗ
 │   │   ├── trainsSearchResults.ts  три поезда из класса (22426, 22412, 12572)
 │   │   └── offers.ts       еда и промокоды
 │   └── slices/
 │       ├── trainsSearchResults.ts
+│       ├── searchCities.ts setFrom, setTo
 │       └── booking.ts      setSearch, selectTrain, passengers, meal, baggage, promo
 ├── pages/                  Home, SearchResults, ReviewBooking, Payment, Success, NotFound
 ├── components/             Header, Footer, TicketSearchForm, TrainCard, TrainCardsContainer,
-│                           ClassCard, ClassCardsContainer, PassengerForm, BillDetails,
-│                           OffersList, MealBlock, BaggageBlock
+│                           ClassCard, ClassCardsContainer, SelectInput, PassengerForm,
+│                           BillDetails, OffersList, MealBlock, BaggageBlock
 ├── App.tsx                 роуты, lazy + Suspense, скролл наверх
 └── main.tsx                Provider + BrowserRouter
 ```
@@ -71,6 +74,7 @@ src/
 - Картинок нет, поэтому правило «импортируй переменной» пока не на чем проверить — если добавишь
   иконку/фон, импортируй, а не пиши путь строкой в `src`.
 - Страницы грузятся лениво (`React.lazy` + `Suspense`) — тема лекции 27.10.
+- Станции берутся из API через React Query (`useQuery`, `queryKey: ['stations']`), список станций не дублируется в Redux — там только `from`/`to`. Ровно то, что делали 27.11.
 - Сумма считается селектором, а не в компоненте.
 
 ## Что осталось тебе
@@ -81,7 +85,7 @@ src/
 - [ ] Адаптив: базовые брейкпоинты есть (860/900/720 px), но по макету надо досмотреть мобильный вид.
 - [ ] PDF-билет: сейчас `window.print()`. Настоящий файл — `jsPDF` или `html2canvas`.
 - [ ] Сохранение брони в `localStorage` — «возможность для расширения» из ТЗ.
-- [ ] Продвинутый вариант из ТЗ: список станций из API + RTK Query (`createApi`, `fetchBaseQuery`).
+- [x] Список станций из API — сделано через React Query, как на консультации 27.11.
 - [ ] Свои версии главной и `/search-results` — если на консультациях ты писал их сам, замени здешние
       на свои, чтобы код был твой.
 
@@ -89,7 +93,7 @@ src/
 
 ТЗ, консультации и код, который ментор кидала в Telegram, разобраны в `../summary_react/05_телеграм_материалы.md`.
 API станций для продвинутого варианта из ТЗ (8990 станций) скачан в `../_telegram/stations_api.json`:
-`https://raw.githubusercontent.com/prasenjit-27/Indian-Railway-Data/main/stations.json`.
+`https://raw.githubusercontent.com/prasenjit-27/Indian-Railway-Data/main/stations.json` — уже подключён в `src/api/getStations.ts`.
 
 ## Что нужно уметь объяснить
 

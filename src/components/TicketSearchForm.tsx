@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import { setSearch } from '../store/slices/booking'
-import { indianRailwayStations } from '../store/data/stations'
+import { setFrom, setTo } from '../store/slices/searchCities'
+import { getStations } from '../api/getStations'
+import SelectInput from './SelectInput'
 import styles from './TicketSearchForm.module.css'
 
 interface Props {
@@ -15,9 +18,14 @@ export default function TicketSearchForm({ variant = 'hero' }: Props) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const booking = useAppSelector((state) => state.Booking)
+  const { from, to } = useAppSelector((state) => state.SearchCities)
 
-  const [from, setFrom] = useState(booking.from)
-  const [to, setTo] = useState(booking.to)
+  // Список станций из API. Живёт в кэше React Query, в Redux не дублируется.
+  const { data: stations = [], isLoading, error } = useQuery({
+    queryKey: ['stations'],
+    queryFn: getStations,
+  })
+
   const [date, setDate] = useState(booking.date)
   const [passengersCount, setPassengersCount] = useState(booking.passengersCount)
 
@@ -33,41 +41,26 @@ export default function TicketSearchForm({ variant = 'hero' }: Props) {
       onSubmit={handleSubmit}
     >
       <div className={styles.field}>
-        <label className={styles.label} htmlFor="from">
-          Departure
-        </label>
-        <input
-          id="from"
-          className={styles.input}
-          list="stations"
-          placeholder="New Delhi"
-          value={from}
-          onChange={(event) => setFrom(event.target.value)}
-          required
+        <label className={styles.label}>Departure</label>
+        <SelectInput
+          direction={from}
+          action={setFrom}
+          description={isLoading ? 'Загружаю станции…' : 'Your City Station'}
+          stations={stations}
+          dispatch={dispatch}
         />
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label} htmlFor="to">
-          Arrival
-        </label>
-        <input
-          id="to"
-          className={styles.input}
-          list="stations"
-          placeholder="Varanasi"
-          value={to}
-          onChange={(event) => setTo(event.target.value)}
-          required
+        <label className={styles.label}>Arrival</label>
+        <SelectInput
+          direction={to}
+          action={setTo}
+          description={isLoading ? 'Загружаю станции…' : 'Your City Station'}
+          stations={stations}
+          dispatch={dispatch}
         />
       </div>
-
-      <datalist id="stations">
-        {indianRailwayStations.map((station, index) => (
-          // коды в массиве станций повторяются (HWH, PGT), поэтому ключ с индексом
-          <option key={`${station.code}-${index}`} value={`${station.name} (${station.code})`} />
-        ))}
-      </datalist>
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="date">
@@ -101,9 +94,11 @@ export default function TicketSearchForm({ variant = 'hero' }: Props) {
         </select>
       </div>
 
-      <button className={styles.submit} type="submit">
+      <button className={styles.submit} type="submit" disabled={isLoading}>
         Ticket, Please!
       </button>
+
+      {error && <p className={styles.error}>Станции не загрузились: {error.message}</p>}
     </form>
   )
 }

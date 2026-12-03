@@ -17,7 +17,7 @@ export default function HomePage() {
         </div>
 
         <ul className={styles.perks}>
-          <li>199 станций в подсказках</li>
+          <li>8990 станций из API</li>
           <li>Классы 3A / 2A / 1A</li>
           <li>Еда, багаж и промокоды</li>
           <li>QR-билет сразу после оплаты</li>
