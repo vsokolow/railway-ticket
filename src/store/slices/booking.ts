@@ -4,9 +4,10 @@ import type { BookingState, Meal, Passenger } from '../../types/booking'
 
 const emptyPassenger = (id: number): Passenger => ({
   id,
-  name: '',
-  age: '',
-  gender: 'male',
+  fullName: '',
+  phoneNumber: '',
+  email: '',
+  dateOfBirth: '',
 })
 
 const initialState: BookingState = {
@@ -51,15 +52,15 @@ const bookingSlice = createSlice({
     },
     updatePassenger(
       state,
-      action: PayloadAction<{ id: number; field: 'name' | 'age' | 'gender'; value: string }>,
+      action: PayloadAction<{
+        id: number
+        field: 'fullName' | 'phoneNumber' | 'email' | 'dateOfBirth'
+        value: string
+      }>,
     ) {
       const passenger = state.passengers.find((p) => p.id === action.payload.id)
       if (!passenger) return
-      if (action.payload.field === 'gender') {
-        passenger.gender = action.payload.value as 'male' | 'female'
-      } else {
-        passenger[action.payload.field] = action.payload.value
-      }
+      passenger[action.payload.field] = action.payload.value
     },
     removePassenger(state, action: PayloadAction<number>) {
       if (state.passengers.length <= 1) return

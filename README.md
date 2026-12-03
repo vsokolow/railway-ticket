@@ -20,10 +20,10 @@ npm run build      # проверка типов + прод-сборка (про
 
 Полный сценарий проверен в браузере, скриншоты — в `screenshots/`:
 
-1. **Главная** — форма поиска, 199 станций в подсказках из массива ТЗ, дата, число пассажиров.
+1. **Главная** — форма поиска, два селекта с 8990 станциями из API (React Query), дата, число пассажиров.
 2. **`/search-results`** — шапка с выбранными городами и датой, три поезда, у каждого классы 3A/2A/1A
    со статусом AVL/WL, Tatkal и ценой. По ТЗ список статичный — от городов не зависит.
-3. **`/review-booking`** — столько форм пассажиров, сколько выбрано на главной; еда, промокод
+3. **`/review-booking`** — столько блоков пассажира, сколько выбрано на главной (Full Name, Phone, Email, Date of Birth); еда, промокод
    (новый заменяет старый), доп. багаж; `Bill details` пересчитывается на каждое действие.
 4. **`/payment`** — сводка брони, три способа оплаты, кнопка Pay (заглушка вместо шлюза).
 5. **`/success`** — билет с PNR, QR-кодом, пассажирами и суммой; «Book another ticket» сбрасывает
@@ -46,7 +46,7 @@ src/
 ├── api/
 │   └── getStations.ts      fetch списка станций, все запросы отдельным файлом
 ├── store/
-│   ├── store.ts            configureStore, ключи TrainsSearchResults и Booking
+│   ├── store.ts            configureStore, ключи TrainsSearchResults, Booking, SearchCities
 │   ├── hooks.ts            useAppDispatch / useAppSelector
 │   ├── selectors.ts        selectBill — весь подсчёт суммы в одном месте
 │   ├── data/
@@ -58,8 +58,9 @@ src/
 │       └── booking.ts      setSearch, selectTrain, passengers, meal, baggage, promo
 ├── pages/                  Home, SearchResults, ReviewBooking, Payment, Success, NotFound
 ├── components/             Header, Footer, TicketSearchForm, TrainCard, TrainCardsContainer,
-│                           ClassCard, ClassCardsContainer, SelectInput, PassengerForm,
-│                           BillDetails, OffersList, MealBlock, BaggageBlock
+│                           ClassCard, ClassCardsContainer, SelectInput, FormInput, Button,
+│                           PassengerInfoForm, ReviewBookingForm, BillDetails, OffersList,
+│                           MealBlock, BaggageBlock
 ├── App.tsx                 роуты, lazy + Suspense, скролл наверх
 └── main.tsx                Provider + BrowserRouter
 ```
@@ -74,6 +75,7 @@ src/
 - Картинок нет, поэтому правило «импортируй переменной» пока не на чем проверить — если добавишь
   иконку/фон, импортируй, а не пиши путь строкой в `src`.
 - Страницы грузятся лениво (`React.lazy` + `Suspense`) — тема лекции 27.10.
+- Переиспользуемые компоненты как в классе: `FormInput` (label + input, пропсы `description`, `type`, `name`, `placeholder`, `bgColor`), `Button` (пропсы `text`, `variant`, `width`, `height`), `SelectInput`, `PassengerInfoForm` (блок, не форма), `ReviewBookingForm` (вся внутренность страницы, страница только отдаёт `train` и `trainClass`).
 - Станции берутся из API через React Query (`useQuery`, `queryKey: ['stations']`), список станций не дублируется в Redux — там только `from`/`to`. Ровно то, что делали 27.11.
 - Сумма считается селектором, а не в компоненте.
 

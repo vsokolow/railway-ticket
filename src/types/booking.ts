@@ -1,10 +1,12 @@
 import type { Train, TrainClass } from './trainsTypes'
 
+// Поля пассажира — как на консультации 01.12: имя, телефон, почта, дата рождения.
 export interface Passenger {
   id: number
-  name: string
-  age: string
-  gender: 'male' | 'female'
+  fullName: string
+  phoneNumber: string
+  email: string
+  dateOfBirth: string
 }
 
 export interface Meal {

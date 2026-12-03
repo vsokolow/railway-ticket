@@ -35,7 +35,7 @@ export default function SuccessPage() {
     to,
     date,
     class: trainClass.type,
-    passengers: passengers.map((passenger) => passenger.name),
+    passengers: passengers.map((passenger) => passenger.fullName),
     total: bill.total,
   })
 
@@ -101,8 +101,7 @@ export default function SuccessPage() {
               {passengers.map((passenger, index) => (
                 <li key={passenger.id}>
                   <span className={styles.seat}>{index + 1}</span>
-                  {passenger.name || 'без имени'}, {passenger.age || '—'},{' '}
-                  {passenger.gender === 'male' ? 'M' : 'F'}
+                  {passenger.fullName || 'без имени'}, {passenger.phoneNumber || '—'}
                 </li>
               ))}
             </ul>

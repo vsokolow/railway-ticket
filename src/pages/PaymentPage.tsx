@@ -71,7 +71,7 @@ export default function PaymentPage() {
                 </div>
                 <div>
                   <dt>Passengers</dt>
-                  <dd>{passengers.map((passenger) => passenger.name || 'без имени').join(', ')}</dd>
+                  <dd>{passengers.map((passenger) => passenger.fullName || 'без имени').join(', ')}</dd>
                 </div>
               </dl>
             </section>
